@@ -11,6 +11,8 @@ import {
   addToWatchlist,
   removeFromWatchlist,
 } from "../services/api";
+import { THEMES } from "../themes";
+import ThemeSwitcher from "../components/ThemeSwitcher";
 
 // ── Pastel colour palette ────────────────────────────────────────────────────
 const COLORS = {
@@ -460,6 +462,8 @@ export default function Dashboard({
   user: initialUser,
   onLogout,
   onShowSchema,
+  theme = "light",
+  onThemeChange,
 }) {
   const [user, setUser] = useState(initialUser);
   const [stocks, setStocks] = useState([]);
@@ -481,7 +485,37 @@ export default function Dashboard({
   const [dismissedAlerts, setDismissedAlerts] = useState(new Set());
   const [historyState, setHistoryState] = useState({});
 
-  // ── Load all data ─────────────────────────────────────────────────────────
+  // ── Get theme colors ──────────────────────────────────────────────────────
+  const themeObj = THEMES[theme] || THEMES.light;
+  const COLORS = {
+    bg: themeObj.bg,
+    white: themeObj.surface,
+    primary: themeObj.primary,
+    primaryLight: themeObj.primaryLight,
+    green: themeObj.green,
+    greenLight: themeObj.greenLight,
+    red: themeObj.red,
+    redLight: themeObj.redLight,
+    amber: themeObj.amber,
+    amberLight: themeObj.amberLight,
+    blue: themeObj.blue,
+    blueLight: themeObj.blueLight,
+    purple: themeObj.purple,
+    purpleLight: themeObj.purpleLight,
+    text: themeObj.text,
+    textSoft: themeObj.textSoft,
+    textMuted: themeObj.textMuted,
+    border: themeObj.border,
+    shadow: themeObj.shadow,
+    shadowHover: themeObj.shadowHover,
+    surface: themeObj.surface,
+    surfaceAlt: themeObj.surfaceAlt,
+    headerBg: themeObj.headerBg,
+    headerBorder: themeObj.headerBorder,
+    inputBorder: themeObj.inputBorder,
+    inputBg: themeObj.inputBg,
+    btnGreen: themeObj.btnGreen,
+  };
   const loadAll = useCallback(async () => {
     try {
       const [sR, pR, tR, uR, wR] = await Promise.all([
@@ -749,6 +783,9 @@ export default function Dashboard({
               ₹{fmt(user.balance)}
             </span>
           </div>
+          {onThemeChange && (
+            <ThemeSwitcher currentTheme={theme} onThemeChange={onThemeChange} />
+          )}
           <button
             style={{ ...S.logoutBtn, color: "#6C63FF", borderColor: "#6C63FF" }}
             onClick={onShowSchema}
@@ -1597,6 +1634,7 @@ export default function Dashboard({
 }
 
 // ── STYLES ────────────────────────────────────────────────────────────────────
+// ── Styles – dynamically created from theme ────────────────────────────────
 const S = {
   page: {
     minHeight: "100vh",
