@@ -1,39 +1,32 @@
-// This is the MAIN file of your backend
-// It starts the server and connects all the routes
-
 const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
 
-const app = express();   // create an Express application
+const app = express();
 
-// --- MIDDLEWARE ---
-// Middleware = functions that run on every request before it reaches your routes
-
-// cors() allows requests from your React frontend (port 3000) to reach this server (port 5000)
-// Without this, browsers block cross-origin requests for security
 app.use(cors());
-
-// express.json() means: if someone sends JSON data in a request body, parse it automatically
-// Without this, req.body would be undefined
 app.use(express.json());
 
-// --- ROUTES ---
-// These connect URL paths to the right handler files
-// Example: any request to /api/auth/... goes to authRoutes
-app.use('/api/auth',        require('./routes/authRoutes'));
-app.use('/api/stocks',      require('./routes/stockRoutes'));
-app.use('/api/portfolio',   require('./routes/portfolioRoutes'));
-app.use('/api/transactions',require('./routes/transactionRoutes'));
+// Routes
+const authRoutes        = require('./routes/authRoutes');
+const stockRoutes       = require('./routes/stockRoutes');
+const portfolioRoutes   = require('./routes/portfolioRoutes');
+const transactionRoutes = require('./routes/transactionRoutes');
+const watchlistRoutes   = require('./routes/watchlistRoutes');   // NEW
 
-// --- TEST ROUTE ---
-// Visit http://localhost:5000/api/health in your browser to confirm server is running
-app.get('/api/health', (req, res) => {
-  res.json({ message: 'Server is running fine!' });
-});
+app.use('/api/auth',         authRoutes);
+app.use('/api/stocks',       stockRoutes);
+app.use('/api/portfolio',    portfolioRoutes);
+app.use('/api/transactions', transactionRoutes);
+app.use('/api/watchlist',    watchlistRoutes);                   // NEW
 
-// --- START SERVER ---
+app.get('/api/health', (req, res) => res.json({ message: 'Server is running fine!' }));
+
+// ─── PRICE SIMULATION ─────────────────────────────────────────────────────────
+// Import the simulatePrices function and run it every 10 seconds
+const { simulatePrices } = require('./controllers/stockController');
+setInterval(simulatePrices, 10000);   // 10000ms = 10 seconds
+console.log('Price simulation started — prices update every 10 seconds');
+
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Backend server is running on http://localhost:${PORT}`);
-});
+app.listen(PORT, () => console.log(`Backend server is running on http://localhost:${PORT}`));

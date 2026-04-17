@@ -1,0 +1,4 @@
+Clone the repo 
+install npm : command : -  npm i
+backend port5000
+front end port 3000
