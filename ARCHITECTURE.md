@@ -1,50 +1,50 @@
-# Architecture of the Virtual Stock Market
+# High-Level Architectural Analysis
 
 ## System Overview
-The Virtual Stock Market is a web-based application designed to simulate the trading of stocks in a secure and efficient manner. It enables users to buy and sell stocks, track their investments, and gain insights into market trends.
+The Virtual Stock Market simulates stock trading in an educational environment, allowing users to trade stocks and engage in market strategies without financial risk.
 
-## Architecture Layers
-1. **Presentation Layer**: Handles user interface and user interactions.
-2. **Business Logic Layer**: Contains rules for stock trading and user management.
-3. **Data Access Layer**: Interacts with the database to perform CRUD operations.
+## Architecture Layers Diagram
+![Architecture Layers Diagram](path/to/architecture-diagram.png)
 
 ## Database Schema
-- **Users**: UserID (INT), Username (VARCHAR), PasswordHash (VARCHAR), Email (VARCHAR), Balance (DECIMAL)
-- **Stocks**: StockID (INT), Name (VARCHAR), Price (DECIMAL), Volume (INT)
-- **Transactions**: TransactionID (INT), UserID (INT), StockID (INT), Quantity (INT), Timestamp (DATETIME)
+- **Users Table**  
+  - user_id: Primary Key  
+  - username: VARCHAR  
+  - password_hash: VARCHAR  
+  - email: VARCHAR  
+
+- **Stocks Table**  
+  - stock_id: Primary Key  
+  - stock_name: VARCHAR  
+  - stock_price: DECIMAL  
+  - market_cap: DECIMAL  
+
+- **Transactions Table**  
+  - transaction_id: Primary Key  
+  - user_id: Foreign Key  
+  - stock_id: Foreign Key  
+  - quantity: INTEGER  
+  - transaction_type: ENUM('buy', 'sell')  
 
 ## API Endpoints
-1. `POST /api/register`: Register a new user.
-2. `POST /api/login`: Log in a user.
-3. `GET /api/stocks`: Fetch current stock prices.
-4. `POST /api/buy`: Execute a purchase transaction.
-5. `POST /api/sell`: Execute a sell transaction.
+- **GET /api/stocks** - Retrieve available stocks.
+- **POST /api/trade** - Execute a trade transaction.
+- **GET /api/user/{id}/portfolio** - Get user's stock portfolio.
 
 ## Business Logic
-- Enforcement of trading rules such as minimum balance requirements.
-- Calculation of transaction fees and commissions.
-- Handling of buy/sell orders and updating user balances accordingly.
+- Trading is only allowed when the market is open.
+- Users can only trade stocks that are available in the system.
 
 ## Frontend Architecture
-- Built using React for dynamic user interactions.
-- Utilizes Redux for state management across the application.
-- Responsive design for compatibility with various devices.
+Utilizes React.js with Redux for state management.
 
 ## Security Considerations
-- Passwords are securely hashed before storage.
-- Use of HTTPS for secure data transmission.
-- Input validation to guard against SQL injection and XSS attacks.
+- User data is encrypted both in transit and at rest.
+- Two-factor authentication for user login.
 
-## Data Flow Example
-1. User registers via the frontend, sending data to `POST /api/register`.
-2. Upon successful registration, the user logs in and receives a token.
-3. The user requests current stock prices from `GET /api/stocks`.
-4. The user executes a buy order, invoking `POST /api/buy` with the stock details.
-5. The backend processes the order, updates the database, and responds with the transaction confirmation.
+## Data Flow Examples
+1. User logs in and requests the current stock prices.
+2. The frontend makes an API call to the backend, which queries the database and returns stock data.
 
 ## Deployment Structure
-- The application will be containerized using Docker for easy deployment.
-- Continuous integration and continuous deployment (CI/CD) pipeline setup for automated testing and deployment.  
-
-# Conclusion
-This architectural framework outlines the essential components and their interactions within the Virtual Stock Market application. It serves as a foundational guide for future development and maintenance.
+The application is containerized using Docker and deployed on AWS using ECS for orchestration.
